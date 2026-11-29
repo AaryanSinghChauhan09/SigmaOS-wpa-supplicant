@@ -3,7 +3,6 @@
 // wpa_supplicant-style wireless authentication daemon for SigmaOS,
 // inspired by Arch's wpa_supplicant package.
 
-use std::collections::HashMap;
 use std::fmt;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
