@@ -24,3 +24,7 @@ sigmaos-wpa-supplicant --help    # status | scan | scan-results | connect <ssid>
 ## Commands
 
 `status | scan | scan-results | connect <ssid> | disconnect | reconfigure | list | raw`
+
+## See Also
+
+- [SigmaOS-wifi](../SigmaOS-wifi/README.md) — Wi-Fi management- [SigmaOS-network-manager](../SigmaOS-network-manager/README.md) — network config
