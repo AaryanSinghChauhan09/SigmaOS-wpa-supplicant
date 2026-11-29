@@ -14,3 +14,13 @@ cargo test
 ```
 
 Part of the SigmaOS multi-repository component ecosystem.
+
+## Usage
+
+```bash
+sigmaos-wpa-supplicant --help    # status | scan | scan-results | connect <ssid> | disconnect | reconfigure | list | raw
+```
+
+## Commands
+
+`status | scan | scan-results | connect <ssid> | disconnect | reconfigure | list | raw`
