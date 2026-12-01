@@ -3,7 +3,7 @@ name = "SigmaOS-wpa-supplicant"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "GitHub repository has no published branch; component scope remains unclassified."
+description = "SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client management (Networking)"
 upstream = []
 
 [contract]
