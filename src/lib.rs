@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: GPL-3.0-or-later
 // SigmaOS-wpa-supplicant - WPA/WPA2/WPA3 Wi-Fi Supplicant component
 // wpa_supplicant-style wireless authentication daemon for SigmaOS,
 // inspired by Arch's wpa_supplicant package.
