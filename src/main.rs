@@ -62,9 +62,8 @@ fn main() {
                 .output();
             let id = out.ok().and_then(|o| {
                 String::from_utf8_lossy(&o.stdout).lines().find_map(|l| {
-                    let mut it = l.splitn(2, '\t');
-                    let nid = it.next()?;
-                    let flags_ssid = it.next()?;
+                    let (nid, flags_ssid) = l.split_once('\t')?;
+
                     let ssid_part = flags_ssid.rsplit('\t').next().unwrap_or(flags_ssid);
                     (ssid_part == ssid).then(|| nid.to_string())
                 })

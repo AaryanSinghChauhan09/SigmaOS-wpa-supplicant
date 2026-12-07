@@ -418,7 +418,7 @@ impl WpaSupplicant {
             for ap in scanned.iter() {
                 if ap.ssid == net.ssid && !ap.hidden {
                     let score = net.priority * 10 + ap.signal_dbm;
-                    if best.map_or(true, |(_, s)| score > s) {
+                    if best.is_none_or(|(_, s)| score > s) {
                         best = Some((i, score));
                     }
                 }
@@ -503,12 +503,12 @@ impl WpaSupplicant {
     pub fn generate_config(&self) -> String {
         let mut out = String::new();
         out.push_str("# SigmaOS wpa_supplicant configuration\n\n");
-        out.push_str(&format!("ctrl_interface=/run/wpa_supplicant\n"));
-        out.push_str(&format!("update_config=1\n"));
-        out.push_str(&format!("country=US\n\n"));
+        out.push_str("ctrl_interface=/run/wpa_supplicant\n");
+        out.push_str("update_config=1\n");
+        out.push_str("country=US\n\n");
 
         for (i, net) in self.networks.lock().unwrap().iter().enumerate() {
-            out.push_str(&format!("network={{\n"));
+            out.push_str("network={\n");
             out.push_str(&format!("    ssid=\"{}\"\n", net.ssid));
             if net.scan_ssid {
                 out.push_str("    scan_ssid=1\n");
@@ -592,6 +592,39 @@ impl fmt::Display for ConfigError {
     }
 }
 impl std::error::Error for ConfigError {}
+
+// ============================================================================
+// COMPONENT ENTRY POINT
+// ============================================================================
+
+/// Top-level component handle for the SigmaOS component framework.
+pub struct Component {
+    inner: WpaSupplicant,
+}
+
+impl std::fmt::Debug for Component {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Component").finish_non_exhaustive()
+    }
+}
+
+impl Default for Component {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Component {
+    pub fn new() -> Self {
+        Self {
+            inner: WpaSupplicant::new("wlan0"),
+        }
+    }
+
+    pub fn supplicant(&self) -> &WpaSupplicant {
+        &self.inner
+    }
+}
 
 // ============================================================================
 // TESTS
@@ -706,38 +739,5 @@ mod tests {
         assert!(conf.contains("ssid=\"HomeNet\""));
         assert!(conf.contains("psk=\"secret123\""));
         assert!(conf.contains("key_mgmt=RSN-PSK"));
-    }
-}
-
-// ============================================================================
-// COMPONENT ENTRY POINT
-// ============================================================================
-
-/// Top-level component handle for the SigmaOS component framework.
-pub struct Component {
-    inner: WpaSupplicant,
-}
-
-impl std::fmt::Debug for Component {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Component").finish_non_exhaustive()
-    }
-}
-
-impl Default for Component {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl Component {
-    pub fn new() -> Self {
-        Self {
-            inner: WpaSupplicant::new("wlan0"),
-        }
-    }
-
-    pub fn supplicant(&self) -> &WpaSupplicant {
-        &self.inner
     }
 }
