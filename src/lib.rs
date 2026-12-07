@@ -489,7 +489,7 @@ impl WpaSupplicant {
     /// Networks sorted by signal strength (best first)
     pub fn best_scanned(&self) -> Vec<WifiNetwork> {
         let mut nets = self.scanned_networks();
-        nets.sort_by(|a, b| b.signal_dbm.cmp(&a.signal_dbm));
+        nets.sort_by_key(|n| std::cmp::Reverse(n.signal_dbm));
         nets
     }
 
