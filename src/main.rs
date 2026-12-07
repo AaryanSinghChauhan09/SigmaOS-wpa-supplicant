@@ -8,7 +8,9 @@ use std::process::{exit, Command};
 fn which(prog: &str) -> Option<PathBuf> {
     for dir in env::split_paths(&env::var_os("PATH")?) {
         let cand = dir.join(prog);
-        if cand.is_file() { return Some(cand); }
+        if cand.is_file() {
+            return Some(cand);
+        }
     }
     None
 }
@@ -20,7 +22,10 @@ fn cli(args: &[String]) -> i32 {
     };
     match Command::new(&p).args(args).status() {
         Ok(s) => s.code().unwrap_or(1),
-        Err(e) => { eprintln!("sigmaos-wpa-supplicant: failed to run wpa_cli: {e}"); 1 }
+        Err(e) => {
+            eprintln!("sigmaos-wpa-supplicant: failed to run wpa_cli: {e}");
+            1
+        }
     }
 }
 
@@ -39,13 +44,18 @@ fn usage() -> ! {
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
-    if args.is_empty() { usage(); }
+    if args.is_empty() {
+        usage();
+    }
     let code = match args[0].as_str() {
         "status" => cli(&["status".into()]),
         "scan" => cli(&["scan".into()]),
         "scan-results" => cli(&["scan_results".into()]),
         "connect" => {
-            let Some(ssid) = args.get(1) else { eprintln!("sigmaos-wpa-supplicant: missing ssid"); exit(2); };
+            let Some(ssid) = args.get(1) else {
+                eprintln!("sigmaos-wpa-supplicant: missing ssid");
+                exit(2);
+            };
             // find the network id for this ssid via list_networks
             let out = Command::new(which("wpa_cli").unwrap())
                 .arg("list_networks")
@@ -61,14 +71,20 @@ fn main() {
             });
             match id {
                 Some(nid) => cli(&["select_network".into(), nid]),
-                None => { eprintln!("sigmaos-wpa-supplicant: no saved network '{ssid}'; use raw wpa_cli to add one"); 1 }
+                None => {
+                    eprintln!("sigmaos-wpa-supplicant: no saved network '{ssid}'; use raw wpa_cli to add one");
+                    1
+                }
             }
         }
         "list" => cli(&["list_networks".into()]),
         "disconnect" => cli(&["disconnect".into()]),
         "reconfigure" => cli(&["reconfigure".into()]),
         "raw" => cli(&args[1..]),
-        other => { eprintln!("sigmaos-wpa-supplicant: unknown command: {other}"); usage(); }
+        other => {
+            eprintln!("sigmaos-wpa-supplicant: unknown command: {other}");
+            usage();
+        }
     };
     exit(code);
 }

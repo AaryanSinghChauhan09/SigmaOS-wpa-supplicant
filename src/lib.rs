@@ -44,8 +44,15 @@ impl SecurityProtocol {
 
     /// Whether this is an enterprise (802.1X) network
     pub fn is_enterprise(&self) -> bool {
-        matches!(self, Self::WpaEap | Self::RsnEap | Self::Ieee8021x
-            | Self::WpaEapSha256 | Self::WpaEapSuiteB | Self::WpaEapSuiteB192)
+        matches!(
+            self,
+            Self::WpaEap
+                | Self::RsnEap
+                | Self::Ieee8021x
+                | Self::WpaEapSha256
+                | Self::WpaEapSuiteB
+                | Self::WpaEapSuiteB192
+        )
     }
 
     /// Whether this is a personal (PSK) network
@@ -136,12 +143,12 @@ pub struct NetworkConfig {
 
     // Security
     pub key_mgmt: Option<SecurityProtocol>,
-    pub psk: Option<String>,          // plaintext or 64-hex
-    pub psk_raw: Option<Vec<u8>>,     // raw 32-byte PSK
+    pub psk: Option<String>,      // plaintext or 64-hex
+    pub psk_raw: Option<Vec<u8>>, // raw 32-byte PSK
     pub auth_alg: Option<String>,
-    pub pairwise: Option<String>,     // e.g. "CCMP"
-    pub group: Option<String>,        // e.g. "CCMP"
-    pub proto: Option<String>,        // "WPA" or "RSN"
+    pub pairwise: Option<String>, // e.g. "CCMP"
+    pub group: Option<String>,    // e.g. "CCMP"
+    pub proto: Option<String>,    // "WPA" or "RSN"
 
     // Enterprise (802.1X)
     pub eap_method: Option<EapMethod>,
@@ -158,8 +165,8 @@ pub struct NetworkConfig {
     // Misc
     pub wep_key0: Option<String>,
     pub wep_tx_keyidx: Option<u8>,
-    pub mac_addr: Option<String>,     // MAC randomization policy
-    pub freq_list: Option<Vec<u32>>,  // allowed channels
+    pub mac_addr: Option<String>,    // MAC randomization policy
+    pub freq_list: Option<Vec<u32>>, // allowed channels
 }
 
 impl NetworkConfig {
@@ -272,7 +279,7 @@ pub enum WifiState {
     Scanning,
     Authenticating,
     Associating,
-    ObtainingIp,       // DHCP in progress
+    ObtainingIp, // DHCP in progress
     Connected,
     Disconnecting,
     Failed,
@@ -301,8 +308,8 @@ impl WifiState {
 #[derive(Debug, Clone)]
 pub struct WifiNetwork {
     pub ssid: String,
-    pub bssid: String,          // AP MAC address
-    pub signal_dbm: i32,        // negative dBm, e.g. -50 strong, -90 weak
+    pub bssid: String,   // AP MAC address
+    pub signal_dbm: i32, // negative dBm, e.g. -50 strong, -90 weak
     pub frequency_mhz: u32,
     pub channel: u8,
     pub security: SecurityProtocol,
@@ -370,7 +377,9 @@ impl WpaSupplicant {
         }
     }
 
-    pub fn interface(&self) -> &str { &self.interface }
+    pub fn interface(&self) -> &str {
+        &self.interface
+    }
 
     // ---- Network config management ----
 
@@ -403,7 +412,9 @@ impl WpaSupplicant {
         // Score each configured network that matches a scanned AP
         let mut best: Option<(usize, i32)> = None;
         for (i, net) in networks.iter().enumerate() {
-            if net.disabled { continue; }
+            if net.disabled {
+                continue;
+            }
             for ap in scanned.iter() {
                 if ap.ssid == net.ssid && !ap.hidden {
                     let score = net.priority * 10 + ap.signal_dbm;
@@ -547,14 +558,19 @@ impl WpaSupplicant {
 
 fn networks_snapshot_ssid(_w: &WpaSupplicant, index: usize) -> String {
     // Helper to avoid holding lock across status update
-    _w.networks.lock().unwrap()
+    _w.networks
+        .lock()
+        .unwrap()
         .get(index)
         .map(|n| n.ssid.clone())
         .unwrap_or_default()
 }
 
 fn now_ms() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_millis() as u64
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_millis() as u64
 }
 
 // ============================================================================
@@ -616,10 +632,15 @@ mod tests {
     #[test]
     fn test_signal_quality() {
         let mut net = WifiNetwork {
-            ssid: "test".into(), bssid: "aa:bb".into(),
-            signal_dbm: -50, frequency_mhz: 2412, channel: 1,
-            security: SecurityProtocol::RsnPsk, hidden: false,
-            wpa_flags: 0, rsn_flags: 0,
+            ssid: "test".into(),
+            bssid: "aa:bb".into(),
+            signal_dbm: -50,
+            frequency_mhz: 2412,
+            channel: 1,
+            security: SecurityProtocol::RsnPsk,
+            hidden: false,
+            wpa_flags: 0,
+            rsn_flags: 0,
         };
         assert!(net.signal_quality() > 50);
         net.signal_dbm = -90;
@@ -629,19 +650,33 @@ mod tests {
     #[test]
     fn test_select_best_network() {
         let wpa = WpaSupplicant::new("wlan0");
-        wpa.add_network(NetworkConfig::wpa2_psk("NetA", "pass")).unwrap();
-        wpa.add_network(NetworkConfig::wpa2_psk("NetB", "pass")).unwrap();
+        wpa.add_network(NetworkConfig::wpa2_psk("NetA", "pass"))
+            .unwrap();
+        wpa.add_network(NetworkConfig::wpa2_psk("NetB", "pass"))
+            .unwrap();
 
         wpa.update_scan_results(vec![
             WifiNetwork {
-                ssid: "NetA".into(), bssid: "aa".into(), signal_dbm: -80,
-                frequency_mhz: 2412, channel: 1, security: SecurityProtocol::RsnPsk,
-                hidden: false, wpa_flags: 0, rsn_flags: 0,
+                ssid: "NetA".into(),
+                bssid: "aa".into(),
+                signal_dbm: -80,
+                frequency_mhz: 2412,
+                channel: 1,
+                security: SecurityProtocol::RsnPsk,
+                hidden: false,
+                wpa_flags: 0,
+                rsn_flags: 0,
             },
             WifiNetwork {
-                ssid: "NetB".into(), bssid: "bb".into(), signal_dbm: -50,
-                frequency_mhz: 5180, channel: 36, security: SecurityProtocol::RsnPsk,
-                hidden: false, wpa_flags: 0, rsn_flags: 0,
+                ssid: "NetB".into(),
+                bssid: "bb".into(),
+                signal_dbm: -50,
+                frequency_mhz: 5180,
+                channel: 36,
+                security: SecurityProtocol::RsnPsk,
+                hidden: false,
+                wpa_flags: 0,
+                rsn_flags: 0,
             },
         ]);
 
@@ -652,7 +687,8 @@ mod tests {
     #[test]
     fn test_connect_and_status() {
         let wpa = WpaSupplicant::new("wlan0");
-        wpa.add_network(NetworkConfig::wpa2_psk("HomeNet", "pass")).unwrap();
+        wpa.add_network(NetworkConfig::wpa2_psk("HomeNet", "pass"))
+            .unwrap();
         wpa.connect(0).unwrap();
         assert_eq!(wpa.status().state, WifiState::Authenticating);
         wpa.mark_connected("HomeNet", "aa:bb:cc", "192.168.1.10", -55);
@@ -664,7 +700,8 @@ mod tests {
     #[test]
     fn test_generate_config() {
         let wpa = WpaSupplicant::new("wlan0");
-        wpa.add_network(NetworkConfig::wpa2_psk("HomeNet", "secret123")).unwrap();
+        wpa.add_network(NetworkConfig::wpa2_psk("HomeNet", "secret123"))
+            .unwrap();
         let conf = wpa.generate_config();
         assert!(conf.contains("ssid=\"HomeNet\""));
         assert!(conf.contains("psk=\"secret123\""));
@@ -688,12 +725,16 @@ impl std::fmt::Debug for Component {
 }
 
 impl Default for Component {
-    fn default() -> Self { Self::new() }
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Component {
     pub fn new() -> Self {
-        Self { inner: WpaSupplicant::new("wlan0") }
+        Self {
+            inner: WpaSupplicant::new("wlan0"),
+        }
     }
 
     pub fn supplicant(&self) -> &WpaSupplicant {
