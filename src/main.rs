@@ -57,9 +57,11 @@ fn main() {
                 exit(2);
             };
             // find the network id for this ssid via list_networks
-            let out = Command::new(which("wpa_cli").unwrap())
-                .arg("list_networks")
-                .output();
+            let Some(wpa_cli) = which("wpa_cli") else {
+                eprintln!("sigmaos-wpa-supplicant: wpa_cli not found");
+                exit(1);
+            };
+            let out = Command::new(wpa_cli).arg("list_networks").output();
             let id = out.ok().and_then(|o| {
                 String::from_utf8_lossy(&o.stdout).lines().find_map(|l| {
                     let (nid, flags_ssid) = l.split_once('\t')?;

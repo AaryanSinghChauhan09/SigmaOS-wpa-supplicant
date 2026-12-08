@@ -385,13 +385,13 @@ impl WpaSupplicant {
 
     pub fn add_network(&self, config: NetworkConfig) -> Result<usize, ConfigError> {
         config.validate()?;
-        let mut networks = self.networks.lock().unwrap();
+        let mut networks = self.networks.lock().unwrap_or_else(|e| e.into_inner());
         networks.push(config);
         Ok(networks.len() - 1)
     }
 
     pub fn remove_network(&self, index: usize) -> bool {
-        let mut networks = self.networks.lock().unwrap();
+        let mut networks = self.networks.lock().unwrap_or_else(|e| e.into_inner());
         if index < networks.len() {
             networks.remove(index);
             true
@@ -401,13 +401,19 @@ impl WpaSupplicant {
     }
 
     pub fn list_networks(&self) -> Vec<NetworkConfig> {
-        self.networks.lock().unwrap().clone()
+        self.networks
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
     /// Select best network to connect to given scanned results
     pub fn select_best_network(&self) -> Option<usize> {
-        let scanned = self.scanned_networks.lock().unwrap();
-        let networks = self.networks.lock().unwrap();
+        let scanned = self
+            .scanned_networks
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        let networks = self.networks.lock().unwrap_or_else(|e| e.into_inner());
 
         // Score each configured network that matches a scanned AP
         let mut best: Option<(usize, i32)> = None;
@@ -431,7 +437,7 @@ impl WpaSupplicant {
 
     /// Begin connection sequence to a configured network index
     pub fn connect(&self, index: usize) -> Result<(), ConfigError> {
-        let networks = self.networks.lock().unwrap();
+        let networks = self.networks.lock().unwrap_or_else(|e| e.into_inner());
         if index >= networks.len() {
             return Err(ConfigError::InvalidNetwork(index));
         }
@@ -440,7 +446,7 @@ impl WpaSupplicant {
 
         // Simulate state transitions
         {
-            let mut status = self.status.lock().unwrap();
+            let mut status = self.status.lock().unwrap_or_else(|e| e.into_inner());
             status.state = WifiState::Authenticating;
             status.ssid = Some(networks_snapshot_ssid(self, index));
         }
@@ -450,7 +456,7 @@ impl WpaSupplicant {
 
     /// Mark connection as established (called after DHCP completes)
     pub fn mark_connected(&self, ssid: &str, bssid: &str, ip: &str, signal_dbm: i32) {
-        let mut status = self.status.lock().unwrap();
+        let mut status = self.status.lock().unwrap_or_else(|e| e.into_inner());
         status.state = WifiState::Connected;
         status.ssid = Some(ssid.to_string());
         status.bssid = Some(bssid.to_string());
@@ -460,7 +466,7 @@ impl WpaSupplicant {
     }
 
     pub fn disconnect(&self) {
-        let mut status = self.status.lock().unwrap();
+        let mut status = self.status.lock().unwrap_or_else(|e| e.into_inner());
         status.state = WifiState::Disconnected;
         status.ssid = None;
         status.bssid = None;
@@ -471,7 +477,7 @@ impl WpaSupplicant {
 
     /// Simulate a connection failure
     pub fn mark_failed(&self, reason: &str) {
-        let mut status = self.status.lock().unwrap();
+        let mut status = self.status.lock().unwrap_or_else(|e| e.into_inner());
         status.state = WifiState::Failed;
         let _ = reason; // logged in real impl
     }
@@ -479,11 +485,17 @@ impl WpaSupplicant {
     // ---- Scanning ----
 
     pub fn update_scan_results(&self, networks: Vec<WifiNetwork>) {
-        *self.scanned_networks.lock().unwrap() = networks;
+        *self
+            .scanned_networks
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = networks;
     }
 
     pub fn scanned_networks(&self) -> Vec<WifiNetwork> {
-        self.scanned_networks.lock().unwrap().clone()
+        self.scanned_networks
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
     /// Networks sorted by signal strength (best first)
@@ -496,7 +508,10 @@ impl WpaSupplicant {
     // ---- Status ----
 
     pub fn status(&self) -> WifiStatus {
-        self.status.lock().unwrap().clone()
+        self.status
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
     }
 
     /// Generate wpa_supplicant.conf content
@@ -507,7 +522,13 @@ impl WpaSupplicant {
         out.push_str("update_config=1\n");
         out.push_str("country=US\n\n");
 
-        for (i, net) in self.networks.lock().unwrap().iter().enumerate() {
+        for (i, net) in self
+            .networks
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .iter()
+            .enumerate()
+        {
             out.push_str("network={\n");
             out.push_str(&format!("    ssid=\"{}\"\n", net.ssid));
             if net.scan_ssid {
