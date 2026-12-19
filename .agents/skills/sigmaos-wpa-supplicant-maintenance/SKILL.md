@@ -1,6 +1,6 @@
 ---
 name: sigmaos-wpa-supplicant-maintenance
-description: Maintain SigmaOS-wpa-supplicant (system): SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client management (Networking)
+description: "Maintain SigmaOS-wpa-supplicant (system): SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client management (Networking)"
 ---
 
 # SigmaOS-wpa-supplicant Maintenance & Parity Skill
