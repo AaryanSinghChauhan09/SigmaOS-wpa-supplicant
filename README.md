@@ -27,4 +27,4 @@ sigmaos-wpa-supplicant --help    # status | scan | scan-results | connect <ssid>
 
 ## See Also
 
-- [SigmaOS-wifi](../SigmaOS-wifi/README.md) — Wi-Fi management- [SigmaOS-network-manager](../SigmaOS-network-manager/README.md) — network config
+- [SigmaOS-wifi](https://github.com/AaryanSinghChauhan09/SigmaOS-wifi) — Wi-Fi management- [SigmaOS-network-manager](https://github.com/AaryanSinghChauhan09/SigmaOS-network-manager) — network config
