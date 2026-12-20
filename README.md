@@ -1,6 +1,6 @@
 # SigmaOS-wpa-supplicant
 
-GitHub repository has no published branch; component scope remains unclassified.
+SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client management (Networking).
 
 - **Category:** Networking
 - **Engine:** wireless_daemon
