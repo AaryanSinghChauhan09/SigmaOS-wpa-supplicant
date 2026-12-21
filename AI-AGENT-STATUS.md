@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-wpa-supplicant
 - **Description:** SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client management (Networking)
-- **Implementation:** Rust crate — 2 source file(s), ~855 LOC
+- **Implementation:** Rust — 3 source file(s), ~865 LOC + 1 shell script(s), ~79 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
 - **Last commit:** docs(readme): regenerate with extracted CLI usage (2026-12-21)
-- **Working tree:** clean
+- **Working tree:** 1 uncommitted change(s)
 
 ## Connection status
 
