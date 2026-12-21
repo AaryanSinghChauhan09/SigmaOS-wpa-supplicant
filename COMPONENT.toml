@@ -7,7 +7,7 @@ description = "SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client man
 upstream = []
 
 [contract]
-provides = ["component"]
+provides = ["sigmaos-wpa-supplicant"]
 depends_on = []
 
 [maturity]
