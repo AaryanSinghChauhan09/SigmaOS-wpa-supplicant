@@ -4,7 +4,7 @@ SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client management (Networ
 
 ## Overview
 
-`SigmaOS-wpa-supplicant` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-wpa-supplicant` — SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client management (Networking). It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
