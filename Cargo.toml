@@ -3,7 +3,7 @@ name = "sigmaos_wpa_supplicant"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS wpa-supplicant component inspired by Linux Mint / SigmaOS / Arch Linux."
+description = "SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client management (Networking)"
 
 [lib]
 name = "sigmaos_wpa_supplicant"
