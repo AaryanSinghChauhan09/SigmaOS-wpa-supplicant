@@ -4,7 +4,7 @@ SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client management (Networ
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-wpa-supplicant`
 - **Maturity:** Implemented
 - **Language:** rust
 
