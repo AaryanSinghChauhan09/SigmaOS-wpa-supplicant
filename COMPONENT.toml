@@ -4,6 +4,7 @@ tier = 2
 stability = "beta"
 language = "rust"
 description = "SigmaOS Wi-Fi supplicant integration — WPA/WPA2/WPA3 client management (Networking)"
+license = "GPL-3.0-or-later"
 upstream = []
 
 [contract]
